@@ -84,3 +84,12 @@
 .oc-link:hover { background: var(--oc-sub); text-decoration: underline; }
 .oc-link:focus-visible { outline: 2px solid var(--oc-brand); outline-offset: 2px; }
 .oc-av-ok { background: var(--oc-brand-bg); color: var(--oc-brand); }
+/* the "Why" tile: each number with its meaning on its own line */
+.oc-why-box { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.oc-why-row { display: flex; align-items: baseline; gap: 8px; }
+.oc-why-row b { font-size: 17px !important; line-height: 1.25 !important; min-width: 2.6em; text-align: right; }
+.oc-why-row em { font-size: 12px !important; color: var(--oc-tx2) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .oc-tile-why { grid-column: 1 / -1; }
+  .oc-tile-why .oc-why-row em { white-space: normal; }
+}

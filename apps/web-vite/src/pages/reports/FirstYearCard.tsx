@@ -48,7 +48,10 @@ export default function FirstYearCard({ facilityId, title = 'First-year results'
       <div className="oc-tiles">
         <div className="oc-tile"><span className="oc-ti oc-t-ink"><Users size={17} /></span><span><small>First-years with a result</small><b>{n(t.students)}</b><em>{boys.students && girls.students ? `Boys ${n(boys.students)} · Girls ${n(girls.students)}` : `average CGPA ${avg(t)}`}</em></span></div>
         <div className="oc-tile"><span className="oc-ti oc-t-amber"><AlertTriangle size={17} /></span><span><small>With backlogs</small><b>{n(t.with_backlogs)}</b><em>{pct(t.with_backlogs, t.students)}% · {n(t.backlogs)} backlogs in all</em></span></div>
-        <div className="oc-tile"><span className="oc-ti oc-t-red"><GraduationCap size={17} /></span><span><small>Why</small><b className="oc-why">{n(t.detained)} · {n(t.failed)} · {n(t.gp_mp)}</b><em>detained · failed · GP/MP (students)</em></span></div>
+        <div className="oc-tile oc-tile-why"><span className="oc-ti oc-t-red"><GraduationCap size={17} /></span><span className="oc-why-box"><small>Why they have backlogs (students)</small>
+          <span className="oc-why-row" title="Not allowed to write the exam because class attendance was short"><b>{n(t.detained)}</b><em>Detained: attendance short</em></span>
+          <span className="oc-why-row" title="Wrote the exam and did not pass"><b>{n(t.failed)}</b><em>Failed a course</em></span>
+          <span className="oc-why-row" title="Grade or mark still pending"><b>{n(t.gp_mp)}</b><em>GP/MP: grade or mark pending</em></span></span></div>
         <div className="oc-tile"><span className="oc-ti oc-t-blue"><TrendingDown size={17} /></span><span><small>No backlog, CGPA under 7</small><b>{n(t.low_cgpa)}</b><em>{t.no_cgpa ? `${n(t.no_cgpa)} with no CGPA yet` : 'to watch'}</em></span></div>
       </div>
       {boys.students > 0 && girls.students > 0 && (
