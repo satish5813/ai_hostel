@@ -161,7 +161,7 @@ export class ExecService {
     if (!st) throw new NotFoundException('Student not found');
     const scope = scopeOf(u);
     if (scope && !(st.facility_id && scope.includes(st.facility_id))) throw new ForbiddenException('This student is not in your hostels');
-    const terms = await this.dbs.rows(sql`select semester_no::int as semester_no, term_label, sgpa::float as sgpa, cgpa::float as cgpa, attendance_pct::float as attendance_pct, backlogs::int as backlogs
+    const terms = await this.dbs.rows(sql`select semester_no::int as semester_no, term_label, sgpa::float as sgpa, cgpa::float as cgpa, attendance_pct::float as attendance_pct, backlogs::int as backlogs, detained::int as detained, failed::int as failed, gp_mp::int as gp_mp
       from acad.term_result where student_id = ${studentId} order by semester_no`);
     const courses = await this.dbs.rows(sql`select c.course_code, c.course_name, c.attendance_pct::float as pct, c.as_of, c.academic_year, c.term,
         (c.l_held + c.t_held + c.p_held + c.s_held)::float as held, (c.l_attended + c.t_attended + c.p_attended + c.s_attended)::float as attended

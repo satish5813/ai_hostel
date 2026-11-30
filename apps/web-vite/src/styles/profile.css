@@ -157,3 +157,6 @@
   .sp-dl { grid-template-columns: minmax(0, 1fr); }
   .sp-card { padding: 16px; }
 }
+
+/* why a first-year backlog is there (migration 138) */
+.sp-table .sp-why { display: block; margin-top: 3px; font-size: 11px; color: #B42318; white-space: nowrap; }

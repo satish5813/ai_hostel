@@ -7,6 +7,8 @@ import { useApi, useProfile, useScrollLock, useSession } from '@/lib/ui';
 import { Logo } from '@/ui/kit';
 import { mealLabel } from '@/pages/mess/weekly';
 import { FindStudent, StudentCardHost, StudentName } from './StudentCard';
+import OccupancyCard from '@/pages/reports/OccupancyCard';
+import FirstYearCard from '@/pages/reports/FirstYearCard';
 
 export type Building = { facility_id: string; hostel_code: string; facility_name: string; gender: string; accommodation_type: string; floors: number | null; beds: number; occupied: number; vacant: number;
   demanded: number; collected: number; overdue: number; students_overdue: number; residents: number; with_results: number; avg_cgpa: number | null; backlog_students: number; backlogs: number;
@@ -151,6 +153,11 @@ function Overview() {
         <Kpi c="risk" icon={ShieldAlert} label="Open discipline cases" value={String(sum(b, 'open_cases'))} sub={`${num(sum(b, 'cases_year'))} this year`} t={tone(sum(b, 'open_cases'), 0, 3, true)} spark={sparkOf(b, (x) => x.open_cases)} onClick={() => setDrill('cases')} />
       </section>
       {drill && <KpiDrill k={drill} b={b} onClose={() => setDrill(null)} />}
+
+      <h2 className="xd-h2" id="xd-rooms" data-c="people"><span className="xd-ic"><BedDouble size={16} /></span>Rooms: occupied and vacated</h2>
+      <OccupancyCard title="Every residency" />
+      <h2 className="xd-h2" id="xd-first-year" data-c="acad"><span className="xd-ic"><GraduationCap size={16} /></span>First-year results and backlogs</h2>
+      <FirstYearCard title="Every residency" />
 
       <h2 className="xd-h2" id="xd-fees" data-c="money"><span className="xd-ic"><IndianRupee size={16} /></span>Fees and dues</h2>
       <FeesSection />

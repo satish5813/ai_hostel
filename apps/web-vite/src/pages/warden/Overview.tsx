@@ -3,6 +3,8 @@ import { AlertTriangle, BedDouble, ClipboardCheck, DoorOpen, GitPullRequestArrow
 import { formatDateTime } from '@/lib/klh';
 import { greeting, today, useApi, useProfile } from '@/lib/ui';
 import { Chip, RaHead, proper } from '@/pages/office/ra-kit';
+import OccupancyCard from '@/pages/reports/OccupancyCard';
+import FirstYearCard from '@/pages/reports/FirstYearCard';
 
 type H = {
   facility_id: string; hostel_code: string; facility_name: string; hostel_gender: string; beds: number; occupied: number; held: number; open_beds: number;
@@ -51,6 +53,9 @@ export default function Overview() {
             <span className="ov-ico"><I size={18} /></span><span className="ov-tx"><span>{t.label}</span><b>{t.n.toLocaleString('en-IN')}</b><small>{t.sub}</small></span>
           </button>); })}
       </div>
+
+      <OccupancyCard />
+      <FirstYearCard />
 
       <section className="ov-card" aria-label="Hostels">
         <header><h2>Residencies</h2><small>Tap a number to open that list for the residency</small></header>

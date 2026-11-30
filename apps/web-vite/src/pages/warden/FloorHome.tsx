@@ -5,6 +5,8 @@ import { api } from '@/lib/api';
 import { greeting, mobile, titleCase, today, useAction, useApi, useProfile, useSession, words } from '@/lib/ui';
 import { initials } from '@/ui/kit';
 import { bedLetter } from '@/lib/beds';
+import OccupancyCard from '@/pages/reports/OccupancyCard';
+import FirstYearCard from '@/pages/reports/FirstYearCard';
 
 export type FloorBed = { zone_id: string; space_id: string; room_code: string; subspace_id: string; bed_code: string; type_name: string | null; bed_status: string; facility_id: string;
   student_id: string | null; full_name: string | null; programme: string | null; mobile: string | null; current_status: string | null; mark: string | null; mark_remarks: string | null; on_pass: string | null; on_sick: number | null };
@@ -114,6 +116,9 @@ export default function FloorHome() {
             <span className="ob-count">{o.count !== undefined ? o.count : ''}<small>{o.unit}</small></span>
           </button>))}
       </div>
+
+      <OccupancyCard title="Occupied and vacated: my residency" />
+      <FirstYearCard title="First-year results: my residency" />
 
       <section className="box" aria-label="Rooms">
         <div className="box-head"><h2>Rooms tonight</h2><span className="grow" />

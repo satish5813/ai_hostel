@@ -44,7 +44,7 @@ export class AcadService {
         (select count(*)::int from hostel.hostel_alert where student_id = ${studentId}) as alerts,
         (select coalesce(sum(least(to_date, current_date) - from_date + 1), 0)::int from hostel.sick_leave where student_id = ${studentId} and status in ('Approved','Closed')) as sick_days,
         (select coalesce(sum(amount_due - amount_paid), 0)::float from hostel.fee_demand where student_id = ${studentId} and status in ('Pending','Part_Paid','Overdue')) as dues`);
-    const terms = await this.dbs.rows(sql`select semester_no::int as semester_no, term_label, sgpa::float as sgpa, cgpa::float as cgpa, credits_earned::float as credits, attendance_pct::float as attendance_pct, backlogs::int as backlogs
+    const terms = await this.dbs.rows(sql`select semester_no::int as semester_no, term_label, sgpa::float as sgpa, cgpa::float as cgpa, credits_earned::float as credits, attendance_pct::float as attendance_pct, backlogs::int as backlogs, detained::int as detained, failed::int as failed, gp_mp::int as gp_mp
       from acad.term_result where student_id = ${studentId} order by semester_no`);
     const crtAtt = await this.dbs.rows(sql`select to_char(month, 'YYYY-MM') as month, sessions_held::int as held, sessions_attended::int as attended from acad.crt_attendance where student_id = ${studentId} order by month`);
     const crtTests = await this.dbs.rows(sql`select assessment_id::int as id, test_name, test_date, category::text as category, score::float as score, max_score::float as max_score,

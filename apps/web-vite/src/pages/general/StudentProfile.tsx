@@ -17,7 +17,7 @@ type Me = {
   addresses: { hno: string; street: string; landmark: string; city: string; district: string; state: string; pincode: string; type: string }[] | null;
   contacts: { contact_id: number; relation: string; contact_name: string; mobile_no: string; is_verified: boolean; is_outpass_approver: boolean }[];
 };
-type Term = { semester_no: number; term_label: string; sgpa: number | null; cgpa: number | null; credits: number | null; attendance_pct: number | null; backlogs: number };
+type Term = { semester_no: number; term_label: string; sgpa: number | null; cgpa: number | null; credits: number | null; attendance_pct: number | null; backlogs: number; detained?: number | null; failed?: number | null; gp_mp?: number | null };
 type P360 = {
   hostel: { night_pct: number | null; nights_missed: number; outings: number; late_returns: number; alerts: number; sick_days: number; dues: number };
   terms: Term[];
@@ -112,7 +112,7 @@ export default function StudentProfile() {
                       <tr key={t.semester_no}><td><b>Sem {t.semester_no}</b>{t.term_label !== `Sem ${t.semester_no}` && <small>{t.term_label}</small>}</td><td className="n">{t.sgpa?.toFixed(2) ?? '—'}</td><td className="n">{t.cgpa?.toFixed(2) ?? '—'}</td>
                         <td className="n">{t.credits ?? '—'}</td>
                         <td><AttBar v={t.attendance_pct} /></td>
-                        <td className="n">{t.backlogs ? <span className="sp-pill sp-t-bad"><AlertTriangle size={11} />{t.backlogs}</span> : <span className="sp-pill sp-t-good">None</span>}</td></tr>))}</tbody>
+                        <td className="n">{t.backlogs ? <span className="sp-pill sp-t-bad"><AlertTriangle size={11} />{t.backlogs}</span> : <span className="sp-pill sp-t-good">None</span>}{t.backlogs > 0 && (t.detained || t.failed || t.gp_mp) ? <small className="sp-why">{[t.detained ? `Detained ${t.detained}` : '', t.failed ? `Failed ${t.failed}` : '', t.gp_mp ? `GP/MP ${t.gp_mp}` : ''].filter(Boolean).join(' · ')}</small> : null}</td></tr>))}</tbody>
                   </table>
                 </div>
                 {(backlogs > 0 || (att != null && att < ATT_MIN)) && (

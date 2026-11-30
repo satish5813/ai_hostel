@@ -1,0 +1,86 @@
+/* Occupied and vacated card (pages/reports/OccupancyCard.tsx): the same card on the leaders', Chief and Floor Managers' pages. */
+.oc {
+  --oc-card: #FFFFFF; --oc-bd: #E3E7F0; --oc-bd2: #EDF0F6; --oc-tx: #101828; --oc-tx2: #4B5565; --oc-tx3: #667085; --oc-sub: #F7F8FC;
+  --oc-brand: #0B7A71; --oc-brand-bg: #E6F4F1; --oc-blue: #2A78D6; --oc-blue-bg: #E8F0FB; --oc-amber: #B54708; --oc-amber-bg: #FEF0E1; --oc-red: #B42318;
+  background: var(--oc-card); color: var(--oc-tx); border: 1px solid var(--oc-bd); border-radius: 16px; padding: 16px;
+  box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 16px rgba(16,24,40,.06); display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.oc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.oc-head h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.oc-head small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--oc-tx3); }
+.oc-icon { all: unset; cursor: pointer; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--oc-tx2); border: 1px solid var(--oc-bd); flex: none; }
+.oc-icon:hover { background: var(--oc-sub); }
+.oc-icon:focus-visible, .oc-vac:focus-visible, .oc-toggle:focus-visible { outline: 2px solid var(--oc-brand); outline-offset: 2px; }
+
+.oc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.oc-tile { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--oc-bd2); border-radius: 12px; background: var(--oc-sub); min-width: 0; }
+.oc-tile > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.oc-tile small { font-size: 12px; color: var(--oc-tx3); font-weight: 600; }
+.oc-tile b { font-size: 22px; line-height: 1.15; font-weight: 800; }
+.oc-tile em { font-style: normal; font-size: 11.5px; color: var(--oc-tx3); }
+.oc-ti { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; flex: none; }
+.oc-t-ink { background: #EEF0F4; color: var(--oc-tx2); }
+.oc-t-brand { background: var(--oc-brand-bg); color: var(--oc-brand); }
+.oc-t-blue { background: var(--oc-blue-bg); color: var(--oc-blue); }
+.oc-t-amber { background: var(--oc-amber-bg); color: var(--oc-amber); }
+
+.oc-scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+.oc-table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13.5px; }
+.oc-table th, .oc-table td { padding: 9px 8px; border-top: 1px solid var(--oc-bd2); text-align: right; vertical-align: middle; white-space: nowrap; }
+.oc-table thead th { border-top: 0; font-size: 11.5px; font-weight: 700; color: var(--oc-tx3); text-transform: uppercase; letter-spacing: .02em; }
+.oc-table .oc-l { text-align: left; }
+.oc-table .oc-bar-h, .oc-table .oc-bar-c { text-align: left; width: 22%; }
+.oc-hall th, .oc-hall td { border-top-color: var(--oc-bd); }
+.oc-name { display: flex; flex-direction: column; gap: 1px; }
+.oc-name b { font-size: 13.5px; }
+.oc-name small { font-size: 11.5px; color: var(--oc-tx3); font-weight: 500; }
+.oc-toggle { all: unset; cursor: pointer; display: flex; flex-direction: row; align-items: center; gap: 6px; color: var(--oc-tx); }
+.oc-toggle > span { display: flex; flex-direction: column; }
+.oc-floor th, .oc-floor td { background: #FBFCFE; font-size: 13px; }
+.oc-floor .oc-l { padding-left: 30px; font-weight: 500; color: var(--oc-tx2); }
+.oc-fname { display: inline-flex; align-items: center; gap: 8px; }
+.oc-fname i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--oc-brand); background: var(--oc-brand-bg); border-radius: 999px; padding: 1px 8px; }
+.oc-mine th, .oc-mine td { background: #F2FAF8; }
+.oc-bar { display: flex; align-items: center; gap: 8px; }
+.oc-track { width: 120px; height: 8px; border-radius: 999px; background: var(--oc-bd2); overflow: hidden; flex: none; }
+.oc-track > i { display: block; height: 100%; border-radius: 999px; background: var(--oc-brand); }
+.oc-track > i.oc-full { background: var(--oc-amber); }
+.oc-bar small { font-size: 12px; color: var(--oc-tx2); font-weight: 600; }
+.oc-free { color: var(--oc-blue); font-weight: 700; }
+.oc-zero { color: #A3ACBA; }
+.oc-vac { all: unset; cursor: pointer; font-weight: 700; color: var(--oc-amber); padding: 2px 8px; border-radius: 8px; background: var(--oc-amber-bg); }
+.oc-vac:hover { text-decoration: underline; }
+.oc-foot { font-size: 12.5px; color: var(--oc-tx2); border-top: 1px solid var(--oc-bd2); padding-top: 10px; }
+.oc-warn { color: var(--oc-red); }
+.oc-muted { color: var(--oc-tx3); font-size: 13px; text-align: left !important; }
+
+.oc-modal { position: fixed; inset: 0; background: rgba(16,24,40,.45); display: grid; place-items: center; padding: 16px; z-index: 1000; }
+.oc-sheet { background: var(--oc-card); border-radius: 16px; width: min(640px, 100%); max-height: min(80dvh, 720px); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 48px rgba(16,24,40,.24); }
+.oc-sheet > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 16px; border-bottom: 1px solid var(--oc-bd2); }
+.oc-sheet h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.oc-sheet header small { font-size: 12.5px; color: var(--oc-tx3); }
+.oc-list { overflow-y: auto; padding: 6px 16px 16px; }
+.oc-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--oc-bd2); }
+.oc-av { width: 34px; height: 34px; border-radius: 10px; background: var(--oc-amber-bg); color: var(--oc-amber); display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+.oc-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.oc-who b { font-size: 13.5px; }
+.oc-who small { font-size: 12px; color: var(--oc-tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-date { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.oc-date small { font-size: 11px; color: var(--oc-tx3); }
+.oc-date b { font-size: 12.5px; }
+
+@media (max-width: 760px) {
+  .oc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .oc-tile b { font-size: 19px; }
+}
+
+/* First-year results card (pages/reports/FirstYearCard.tsx) */
+.oc-t-red { background: #FDECEC; color: var(--oc-red); }
+.oc-why { font-size: 18px !important; }
+.oc-split { margin: -4px 0 0; font-size: 12.5px; color: var(--oc-tx2); }
+.oc-hot { color: var(--oc-red); font-weight: 700; }
+.oc-link { all: unset; cursor: pointer; font-weight: 600; color: var(--oc-tx); padding: 2px 6px; border-radius: 8px; }
+.oc-link:hover { background: var(--oc-sub); text-decoration: underline; }
+.oc-link:focus-visible { outline: 2px solid var(--oc-brand); outline-offset: 2px; }
+.oc-av-ok { background: var(--oc-brand-bg); color: var(--oc-brand); }
