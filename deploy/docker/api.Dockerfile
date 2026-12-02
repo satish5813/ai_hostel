@@ -17,7 +17,9 @@ RUN rm -rf node_modules packages/db/node_modules apps/api/node_modules apps/web-
  && pnpm install --frozen-lockfile --prod --offline --filter "@klu/api..."
 
 FROM node:22-alpine
-RUN apk add --no-cache tini
+# Latest Alpine security fixes; npm/corepack/yarn are not needed at run time (the API starts with node), so they are
+# removed and their bundled packages cannot fail the image scan.
+RUN apk upgrade --no-cache && apk add --no-cache tini   && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 ENV NODE_ENV=production API_PORT=4000 TESSDATA_DIR=/tmp/tessdata
 # same paths as the build stage: pnpm's node_modules are symlinks into /src/node_modules/.pnpm
 COPY --from=build --chown=node:node /src/node_modules /src/node_modules
