@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { MAINT, MESS, RepairsService, WARDENS } from './repairs.service.js';
+import { MAINT, MESS, RepairsService, VIEWERS, WARDENS } from './repairs.service.js';
 import { ElectricityService } from './electricity.service.js';
 import { CurrentUser, Roles } from '../auth/decorators.js';
 import { zod } from '../common/zod.pipe.js';
@@ -26,7 +26,7 @@ export class RepairsController {
     return this.svc.confirm(u, id, b);
   }
 
-  @Roles(...DESK) @Get('repair-desk') desk(@CurrentUser() u: AuthUser, @Query('show') show?: string) { return this.svc.desk(u, show === 'all' ? 'all' : 'open'); }
+  @Roles(...DESK, ...VIEWERS) @Get('repair-desk') desk(@CurrentUser() u: AuthUser, @Query('show') show?: string) { return this.svc.desk(u, show === 'all' ? 'all' : 'open'); }
   @Roles(...WARDENS, ...MESS) @Post('repair-desk/:id/verify') verify(@Param('id', ParseIntPipe) id: number, @Body(zod(z.object({ genuine: z.boolean(), remarks: z.string().max(300).nullable().optional() }))) b: { genuine: boolean; remarks?: string | null }, @CurrentUser() u: AuthUser) {
     return this.svc.verify(u, id, b);
   }

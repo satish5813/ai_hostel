@@ -8,6 +8,9 @@ type Tx = Parameters<Parameters<DbService['run']>[1]>[0];
 export const WARDENS = ['Floor_Warden', 'Warden', 'Assistant_Warden', 'Hostel_Incharge', 'Chief_Warden', 'Director_Hostels'];
 export const MESS = ['Mess_Incharge', 'Mess_Manager', 'Mess_Supervisor'];
 export const MAINT = ['Maintenance_Supervisor', 'Technician', 'Electrician'];
+/** Higher authorities follow every ticket (room, common and mess) without acting on it. Hostel heads see their hostels. */
+export const VIEWERS = ['Dean_Students_Affairs', 'Dean_Students_Progression', 'Pro_VC_Finance', 'Pro_VC', 'Pro_VC_Academics', 'Vice_Chancellor',
+  'Vice_President', 'President', 'Senior_Management', 'Ladies_Hostels_Head', 'Boys_Hostels_Head'];
 const OPEN = sql`t.status in ('Open', 'Assigned', 'In_Progress', 'Reopened')`;
 
 const COLS = sql`t.ticket_id::int as ticket_id, t.area, t.item_code, ti.label as item_label, t.category_id, c.category_name, t.description, t.location_note, t.priority::text as priority,
@@ -114,6 +117,7 @@ export class RepairsService {
   private deskWhere(user: AuthUser): SQL {
     const r = user.roles;
     const parts: SQL[] = [];
+    if (r.some((x) => VIEWERS.includes(x))) parts.push(facWhere('t.facility_id', undefined, user));
     if (r.some((x) => WARDENS.includes(x)) || r.includes('admin')) parts.push(sql`(t.area is distinct from 'Mess' and ${facWhere('t.facility_id', undefined, user)})`);
     if (r.some((x) => MESS.includes(x))) parts.push(sql`t.area = 'Mess'`);
     if (r.some((x) => MAINT.includes(x))) parts.push(sql`(t.area is distinct from 'Mess' and (t.l1_decision = 'Genuine' or t.raiser_type <> 'Student'))`);

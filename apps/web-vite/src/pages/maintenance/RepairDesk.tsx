@@ -20,10 +20,12 @@ export default function RepairDesk() {
   const s = useSession()!;
   const [show, setShow] = useState<'open' | 'all'>('open');
   const r = useApi<Desk>(`/repair-desk?show=${show}`);
-  const [f, setF] = useState<Filter>(MAINT.includes(s.role) ? 'repair' : 'check');
+  const isWarden = WARDENS.includes(s.role), isMess = MESS.includes(s.role), isMaint = MAINT.includes(s.role) || s.role === 'Chief_Warden';
+  // higher authorities follow the tickets without acting on them
+  const viewOnly = !isWarden && !isMess && !isMaint && s.role !== 'admin';
+  const [f, setF] = useState<Filter>(MAINT.includes(s.role) ? 'repair' : viewOnly ? 'all' : 'check');
   const [act, setAct] = useState<{ t: Ticket; kind: 'verify' | 'resolve' } | null>(null);
   const d = r.data;
-  const isWarden = WARDENS.includes(s.role), isMess = MESS.includes(s.role), isMaint = MAINT.includes(s.role) || s.role === 'Chief_Warden';
   // students' tickets are checked first; tickets from floor rounds and inspections go straight to repair
   const toCheck = (t: Ticket) => t.status === 'Open' && !t.l1_decision && t.raiser_type === 'Student';
   const toRepair = (t: Ticket) => ['Assigned', 'In_Progress', 'Reopened'].includes(t.status) || (t.status === 'Open' && t.raiser_type !== 'Student');
@@ -31,7 +33,7 @@ export default function RepairDesk() {
   const start = async (t: Ticket) => { try { await api(`/repair-desk/${t.ticket_id}/start`, { method: 'POST' }); toast('Repair started'); r.mutate(); } catch (e) { toast((e as Error).message, 'critical'); } };
   return (
     <div className="klh-stack rd" style={{ gap: 16 }}>
-      <ScreenHeader code="TKT-03" subtitle={isMaint ? 'Verified tickets to repair, with the time allowed for each trade; file the closure report when done.'
+      <ScreenHeader code="TKT-03" subtitle={viewOnly ? "Every repair ticket in your hostels (rooms, common facilities and the mess) and where each one stands. View only." : isMaint ? 'Verified tickets to repair, with the time allowed for each trade; file the closure report when done.'
         : isMess ? 'Mess tickets from students: check them, fix them and report what was done.' : "Students' tickets for rooms and common facilities in your hostels: check that each is genuine."} />
       {d && (
         <div className="klh-grid-4">
