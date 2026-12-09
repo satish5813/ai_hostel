@@ -8,7 +8,8 @@ import { can } from '@/app/screens';
 import { OutcomeList, bestOffer, type Outcome } from './Outcomes';
 
 type P360 = {
-  student: { student_id: string; full_name: string; gender: string; programme: string; level: string; dept_name: string | null; dept_code: string | null; is_hosteller: boolean; hostel_name: string | null; hostel_code: string | null; floor_name: string | null; room_code: string | null; bed_code: string | null; type_name: string | null; allocation_date: string | null; floor_warden: string | null; current_status: string | null; career_goal: string | null; career_notes: string | null };
+  student: { student_id: string; full_name: string; gender: string; programme: string; level: string; dept_name: string | null; dept_code: string | null; is_hosteller: boolean; hostel_name: string | null; hostel_code: string | null; floor_name: string | null; room_code: string | null; bed_code: string | null; type_name: string | null; allocation_date: string | null; floor_warden: string | null; current_status: string | null; career_goal: string | null; career_notes: string | null;
+    photo?: string | null; address?: string | null; contacts?: { relation: string; name: string; mobile: string }[] | null };
   hostel: { session_pct: number | null; night_pct: number | null; nights_missed: number; outings: number; late_returns: number; alerts: number; sick_days: number; dues: number };
   terms: { semester_no: number; term_label: string; sgpa: number | null; cgpa: number | null; credits: number | null; attendance_pct: number | null; backlogs: number }[];
   backlog_courses?: { course_code: string; grade: string }[];
@@ -58,12 +59,14 @@ export default function Student360({ id: own }: { id?: string }) {
   const crtAvg = crt.tests.length ? crt.tests.reduce((a, t) => a + (100 * t.score) / t.max_score, 0) / crt.tests.length : null;
   const verify = (kind: 'certifications' | 'achievements', vid: number) => run(() => api(`/acad/${kind}/${vid}/verify`, { method: 'POST', json: {} }).then(() => d.mutate()), 'Verified');
   const mine = s.kind === 'student' && s.id === id;
+  const parents = (st.contacts ?? []).filter((c) => c.relation !== 'Self');
+  const self = (st.contacts ?? []).find((c) => c.relation === 'Self');
 
   return (
     <div className="pg s360">
       {!own && s.kind === 'staff' && <button type="button" className="dm-clear" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 4 }} onClick={() => navigate('/academics')}><Icon name="chevron-left" size={13} /> All hostellers</button>}
       <section className="s360-hero">
-        <span className="s360-av" aria-hidden>{initials(st.full_name)}</span>
+        {st.photo ? <img className="s360-av" src={st.photo} alt={titleCase(st.full_name)} style={{ objectFit: 'cover' }} /> : <span className="s360-av" aria-hidden>{initials(st.full_name)}</span>}
         <div className="s360-who">
           <h1>{titleCase(st.full_name)}</h1>
           <p>{st.student_id} · {st.programme} · {st.dept_name ?? st.dept_code ?? st.level}</p>
@@ -72,6 +75,7 @@ export default function Student360({ id: own }: { id?: string }) {
             {st.current_status && <StatusChip status={st.current_status} label={words(st.current_status)} />}
             {st.career_goal && st.career_goal !== 'Undecided' && <span className="tag" title="Stated in the career-choice survey">Career: {st.career_notes?.replace(/^Career choice \([^)]*\):\s*/, '') ?? words(st.career_goal)}</span>}
           </div>
+          {!mine && parents.length > 0 && <div className="s360-chips" style={{ marginTop: 6 }}>{parents.map((c) => <a key={c.relation + c.mobile} className="tag" href={`tel:${c.mobile}`}><Icon name="phone" size={12} />{words(c.relation)} {c.mobile}</a>)}</div>}
         </div>
         <div className="s360-rings">
           <Ring v={last?.cgpa ?? 0} max={10} label={dec(last?.cgpa)} sub="CGPA" color="violet" />
@@ -154,6 +158,14 @@ export default function Student360({ id: own }: { id?: string }) {
         </div>)}
 
       {tab === 'Hostel' && (<>
+        <section className="box"><div className="box-head"><h2>Contacts and address</h2><span className="grow" /><span className="tag">From the university ERP</span></div><div className="box-body">
+          <div className="facts">
+            <div><span>Student mobile</span><b>{self ? <a href={`tel:${self.mobile}`}>{self.mobile}</a> : '—'}</b></div>
+            {parents.map((c) => <div key={c.relation + c.mobile}><span>{words(c.relation)}{c.name && c.name !== c.relation ? ` · ${titleCase(c.name)}` : ''}</span><b><a href={`tel:${c.mobile}`}>{c.mobile}</a></b></div>)}
+            {!parents.length && <div><span>Parent mobile</span><b>—</b></div>}
+            <div style={{ gridColumn: '1 / -1' }}><span>Address</span><b>{st.address || '—'}</b></div>
+          </div>
+        </div></section>
         <HostelRecord id={id} canEdit={['Chief_Warden', 'Director_Hostels', 'admin'].includes(s.role)} />
         <section className="box"><div className="box-body">
           <div className="facts">

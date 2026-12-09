@@ -84,7 +84,8 @@ export default function RollCall() {
             {list.map((b) => (
               <div key={b.student_id} className="rc-row">
                 <span className="pr-av">{initials(b.full_name)}</span>
-                <span className="pr-text"><b>{titleCase(b.full_name)}</b><span>Bed {bedLetter(b.bed_code)}{b.on_pass ? ` · pass ${b.on_pass}` : ''}{b.on_sick ? ' · on sick leave' : ''}</span></span>
+                <span className="pr-text"><b>{titleCase(b.full_name)}</b><span>{b.student_id} · Bed {bedLetter(b.bed_code)}{b.on_pass ? ` · pass ${b.on_pass}` : ''}{b.on_sick ? ' · on sick leave' : ''}</span>
+                  <span className="rc-phones">{b.mobile && <a href={`tel:${b.mobile}`}>Student {b.mobile}</a>}{b.parent_mobile && <a href={`tel:${b.parent_mobile}`}>Parent {b.parent_mobile}</a>}</span></span>
                 <span className="seg rc-seg" role="group" aria-label={`Tonight for ${titleCase(b.full_name)}`}>
                   {MARKS.map((m) => <button key={m.v} type="button" className={m.c} aria-pressed={marks[b.student_id!] === m.v} onClick={() => set(b.student_id!, m.v)}>{m.k}</button>)}
                 </span>

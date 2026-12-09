@@ -27,7 +27,12 @@ export class AcadService {
         sm.is_hosteller, b.hostel_name, b.hostel_code, b.floor_name, b.room_code, b.bed_code, b.type_name, a.allocation_date,
         (select st.full_name from hostel.staff_space_assignment x join ref.staff_master st on st.staff_id = x.staff_id where x.hostel_role = 'Floor_Warden' and x.status = 'Active'
            and x.facility_id = b.facility_id and (x.zone_id is null or x.zone_id = b.zone_id) limit 1) as floor_warden,
-        cs.current_status::text as current_status, cg.goal as career_goal, cg.notes as career_notes
+        cs.current_status::text as current_status, cg.goal as career_goal, cg.notes as career_notes,
+        coalesce((select p.image from hostel.student_photo p where p.student_id = sm.student_id), sm.photo) as photo,
+        (select jsonb_agg(jsonb_build_object('relation', c.relation, 'name', c.contact_name, 'mobile', c.mobile_no) order by array_position(array['Father','Mother','Guardian','Communication','Self']::hostel.contact_relation[], c.relation))
+           from hostel.student_contact c where c.student_id = sm.student_id and c.status = 'Active') as contacts,
+        (select concat_ws(', ', nullif(a.hno, ''), nullif(a.street, ''), nullif(a.landmark, ''), nullif(a.city, ''), nullif(a.district, ''), nullif(a.state, ''), nullif(a.pincode, ''))
+           from ref.student_address a where a.student_id = sm.student_id order by (a.address_type = 'Permanent') desc, a.seq_no limit 1) as address
       from ref.student_master sm left join ref.department d on d.dept_code = sm.dept_code
       left join acad.career_goal cg on cg.student_id = sm.student_id
       left join hostel.hostel_allocation a on a.student_id = sm.student_id and a.status = 'Active'

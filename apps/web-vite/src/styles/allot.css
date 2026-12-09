@@ -379,3 +379,5 @@
 .ac-warn .ac-v-icon, .ac-warn-av { background: var(--warning-bg); color: var(--warning-fg); }
 .ac-bad { border-color: var(--critical-solid); }
 .ac-bad .ac-v-icon, .ac-bad-av { background: var(--critical-bg); color: var(--critical-fg); }
+.rc-phones { display: flex; gap: 10px; flex-wrap: wrap; }
+.rc-phones a { font-size: 11.5px; color: var(--primary); text-decoration: none; white-space: nowrap; }

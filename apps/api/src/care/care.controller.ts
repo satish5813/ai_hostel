@@ -30,6 +30,6 @@ export class CareController {
   @Roles('Student') @Get('me/grievances') mine(@CurrentUser() u: AuthUser) { return this.svc.myGrievances(u); }
   @Roles('Student') @Post('me/grievances') raiseMine(@Body(zod(GrievanceDto)) b: z.infer<typeof GrievanceDto>, @CurrentUser() u: AuthUser) { return this.svc.raise(u, b); }
   @Roles(...GRIEVANCE_STAFF) @Get('grievances') grievances(@CurrentUser() u: AuthUser, @Query('status') s?: string) { return this.svc.grievances(u, s || undefined); }
-  @Roles('Room_Allotment', 'Office_Staff', 'Warden', 'Chief_Warden', 'Director_Hostels', 'admin') @Post('grievances') raise(@Body(zod(GrievanceDto)) b: z.infer<typeof GrievanceDto>, @CurrentUser() u: AuthUser) { return this.svc.raise(u, b); }
+  @Roles('Room_Allotment', 'Office_Staff', 'Floor_Warden', 'Warden', 'Chief_Warden', 'Director_Hostels', 'admin') @Post('grievances') raise(@Body(zod(GrievanceDto)) b: z.infer<typeof GrievanceDto>, @CurrentUser() u: AuthUser) { return this.svc.raise(u, b); }
   @Roles(...GRIEVANCE_STAFF) @Post('grievances/:id/act') act(@Param('id', ParseIntPipe) id: number, @Body(zod(ActDto)) b: z.infer<typeof ActDto>, @CurrentUser() u: AuthUser) { return this.svc.act(u, id, b); }
 }

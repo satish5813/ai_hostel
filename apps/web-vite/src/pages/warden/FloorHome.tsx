@@ -9,7 +9,7 @@ import OccupancyCard from '@/pages/reports/OccupancyCard';
 import FirstYearCard from '@/pages/reports/FirstYearCard';
 
 export type FloorBed = { zone_id: string; space_id: string; room_code: string; subspace_id: string; bed_code: string; type_name: string | null; bed_status: string; facility_id: string;
-  student_id: string | null; full_name: string | null; programme: string | null; mobile: string | null; current_status: string | null; mark: string | null; mark_remarks: string | null; on_pass: string | null; on_sick: number | null };
+  student_id: string | null; full_name: string | null; programme: string | null; mobile: string | null; parent_mobile?: string | null; current_status: string | null; mark: string | null; mark_remarks: string | null; on_pass: string | null; on_sick: number | null };
 type Floor = { zone_id: string; floor_name: string; floor_no: number; facility_id: string; hostel_name: string; hostel_code: string };
 type Alert = { alert_id: number; alert_type: string; student_id: string | null; full_name: string | null; raised_at: string; severity: string; status: string; action_taken: string | null };
 type Sick = { sick_leave_id: number; student_id: string; full_name: string; illness_details: string; from_date: string; to_date: string; status: string; visited_at: string | null; visit_remarks: string | null; room_meals_required: boolean; room_code: string };

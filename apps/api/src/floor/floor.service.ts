@@ -35,6 +35,8 @@ export class FloorService {
       select b.zone_id, b.space_id, b.room_code, b.subspace_id, b.bed_code, b.type_name, b.bed_status::text as bed_status, b.facility_id,
         b.student_id, sm.full_name, sm.programme,
         (select c.mobile_no from hostel.student_contact c where c.student_id = b.student_id and c.relation = 'Self' limit 1) as mobile,
+        (select c.mobile_no from hostel.student_contact c where c.student_id = b.student_id and c.status = 'Active' and c.relation in ('Father','Mother','Guardian','Communication')
+           order by c.is_outpass_approver desc, array_position(array['Father','Mother','Guardian','Communication']::hostel.contact_relation[], c.relation) limit 1) as parent_mobile,
         cs.current_status::text as current_status, na.status::text as mark, na.remarks as mark_remarks,
         (select o.outpass_no from hostel.outpass o where o.student_id = b.student_id and o.status in ('Approved','Out','Overdue')
            and o.leave_from::date <= ${date}::date and o.return_by::date >= ${date}::date limit 1) as on_pass,
