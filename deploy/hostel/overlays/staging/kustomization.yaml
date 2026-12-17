@@ -8,11 +8,11 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/satish5813/kl-hostel-api
-    newTag: "ee4a51fac9f4"
+    newTag: "258a8ef3079b"
   - name: ghcr.io/satish5813/kl-hostel-web
-    newTag: "ee4a51fac9f4"
+    newTag: "258a8ef3079b"
   - name: ghcr.io/satish5813/kl-hostel-migrate
-    newTag: "ee4a51fac9f4"
+    newTag: "258a8ef3079b"
 patches:
   - target: {kind: Ingress, name: hostel}
     patch: |
