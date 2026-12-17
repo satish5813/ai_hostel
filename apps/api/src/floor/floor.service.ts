@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService } from '../db/db.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
+import { assertScope, facWhere } from '../auth/scope.js';
 
 type Floor = { zone_id: string; floor_name: string; floor_no: number; facility_id: string; hostel_name: string; hostel_code: string };
 
@@ -24,6 +25,50 @@ export class FloorService {
       from infra.zone z join infra.facility f on f.facility_id = z.facility_id join hostel.hostel_profile hp on hp.facility_id = z.facility_id
       where ${scope} and exists (select 1 from infra.space s where s.zone_id = z.zone_id and s.space_category = 'Hostel_Room')
       order by hp.hostel_code, z.sequence_no`);
+  }
+
+  /**
+   * Floor dues (FW, Wardens): every student on the floors in the login's charge with what is demanded, paid, still
+   * due and overdue, split by fee head. A Floor Manager sees only their own floors; a Warden or Chief Manager sees the
+   * floors of facility_id, or of every hostel in their login. Read only: collecting stays with Hostel Accounts.
+   */
+  async dues(user: AuthUser, facilityId?: string) {
+    let floors: Floor[];
+    if (user.role === 'Floor_Warden') floors = await this.floors(user);
+    else {
+      if (facilityId) assertScope(user, facilityId);
+      floors = await this.dbs.rows<Floor>(sql`
+        select z.zone_id, z.zone_name as floor_name, z.sequence_no::int as floor_no, z.facility_id, f.facility_name as hostel_name, hp.hostel_code
+        from infra.zone z join infra.facility f on f.facility_id = z.facility_id join hostel.hostel_profile hp on hp.facility_id = z.facility_id
+        where ${facWhere('z.facility_id', facilityId ?? null, user)} and exists (select 1 from infra.space s where s.zone_id = z.zone_id and s.space_category = 'Hostel_Room')
+        order by hp.hostel_code, z.sequence_no`);
+    }
+    const zones = floors.map((f) => f.zone_id);
+    if (!zones.length) return { floors: [], students: [] };
+    const z = sql`string_to_array(${zones.join(',')}, ',')`;
+    const open = sql`d.status::text in ('Overdue','Pending','Part_Paid')`;
+    const students = await this.dbs.rows(sql`
+      select b.zone_id, b.floor_name, b.hostel_code, b.room_code, b.bed_code, b.student_id, sm.full_name, sm.programme,
+        (select c.mobile_no from hostel.student_contact c where c.student_id = b.student_id and c.relation = 'Self' limit 1) as mobile,
+        (select c.mobile_no from hostel.student_contact c where c.student_id = b.student_id and c.status = 'Active' and c.relation in ('Father','Mother','Guardian','Communication')
+           order by c.is_outpass_approver desc, array_position(array['Father','Mother','Guardian','Communication']::hostel.contact_relation[], c.relation) limit 1) as parent_mobile,
+        coalesce(sum(d.amount_due), 0) as demanded, coalesce(sum(d.amount_paid), 0) as paid,
+        coalesce(sum(d.amount_due - d.amount_paid) filter (where ${open}), 0) as balance,
+        coalesce(sum(d.amount_due - d.amount_paid) filter (where d.status::text = 'Overdue'), 0) as overdue,
+        coalesce(sum(d.amount_due - d.amount_paid) filter (where ${open} and d.fee_head::text = 'Hostel'), 0) as hostel_due,
+        coalesce(sum(d.amount_due - d.amount_paid) filter (where ${open} and d.fee_head::text = 'Electricity'), 0) as electricity_due,
+        coalesce(sum(d.amount_due - d.amount_paid) filter (where ${open} and d.fee_head::text not in ('Hostel','Electricity')), 0) as other_due,
+        count(d.demand_id) filter (where d.status::text = 'Overdue')::int as overdue_demands,
+        min(d.due_date) filter (where d.status::text = 'Overdue') as oldest_overdue,
+        min(d.due_date) filter (where d.status::text in ('Pending','Part_Paid')) as next_due
+      from hostel.v_bed b join ref.student_master sm on sm.student_id = b.student_id
+      left join hostel.fee_demand d on d.student_id = b.student_id
+      where b.zone_id = any(${z}) and b.student_id is not null
+      group by b.zone_id, b.floor_name, b.floor_no, b.hostel_code, b.room_code, b.bed_code, b.student_id, sm.full_name, sm.programme
+      order by b.hostel_code, b.floor_no, b.room_code, b.bed_code`);
+    await this.dbs.run(user, (tx) => tx.execute(sql`insert into shared.audit_log (kind, outcome, actor, role_code, table_name, row_key, detail)
+      values ('report opened', 'allowed', ${user.id}, ${user.role}, 'hostel.fee_demand', 'REG-15', '{}'::jsonb)`)).catch(() => undefined);
+    return { floors, students };
   }
 
   async today(user: AuthUser, date: string, facilityId?: string) {

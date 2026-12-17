@@ -34,6 +34,7 @@ import StaffMapping from './pages/office/StaffMapping';
 import QrLabels from './pages/office/QrLabels';
 import StaffRooms from './pages/office/StaffRooms';
 import Dues from './pages/accounts/Dues';
+import FloorDues from './pages/warden/FloorDues';
 import Tariff from './pages/accounts/Tariff';
 import Meters from './pages/maintenance/Meters';
 import StatusBoard from './pages/tracking/StatusBoard';
@@ -119,6 +120,7 @@ export function App() {
         <Route path="/fee-checks" element={<FeeChecks />} />                 {/* REG-09 (addition) */}
         <Route path="/check-in" element={<CheckIn />} />                     {/* REG-06 */}
         <Route path="/dues" element={<Dues />} />                            {/* REG-07 */}
+        <Route path="/floor-dues" element={<FloorDues />} />                 {/* REG-15 */}
         <Route path="/occupancy" element={<Occupancy />} />                  {/* REG-08 */}
         <Route path="/rooms" element={<Rooms />} />                          {/* MAP-01 */}
         <Route path="/staff-mapping" element={<StaffMapping />} />           {/* MAP-02 */}

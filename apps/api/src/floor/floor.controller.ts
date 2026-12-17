@@ -23,6 +23,9 @@ export class FloorController {
   constructor(private svc: FloorService, private work: WorkService) {}
   @Roles(...WARDENS) @Get('floor/today') today(@CurrentUser() u: AuthUser, @Query('date') d?: string, @Query('facility_id') f?: string) { return this.svc.today(u, d || today(), f || undefined); }
 
+  /** REG-15 Floor dues: fee balance of every student on the login's floors (view only). */
+  @Roles(...WARDENS) @Get('floor/dues') dues(@CurrentUser() u: AuthUser, @Query('facility_id') f?: string) { return this.svc.dues(u, f || undefined); }
+
   @Roles(...WARDENS) @Get('attendance/sessions') sessions(@CurrentUser() u: AuthUser, @Query('date') d?: string) { return this.work.sessions(u, d || today()); }
   @Roles(...WARDENS) @Get('attendance/sessions/:id/marks') marks(@Param('id', ParseIntPipe) id: number, @CurrentUser() u: AuthUser, @Query('date') d?: string) { return this.work.sessionMarks(u, id, d || today()); }
   @Roles(...MARKERS) @Post('attendance/session-mark') mark(@Body(zod(SessionDto)) b: z.infer<typeof SessionDto>, @CurrentUser() u: AuthUser) { return this.work.markSession(u, b); }

@@ -41,7 +41,7 @@ export const APPS: App[] = [
     { label: 'Exceptions', route: '/exceptions', icon: GitPullRequestArrow, code: 'REG-13', own: true },
     { label: 'Yearly renewals', route: '/renewals', icon: CalendarSync, code: 'REG-14', own: true },
   ] },
-  { k: 'rooms', name: 'Rooms and allotment', mod: 'indigo', icon: BedDouble, stat: (s) => `${s.stats.open_beds} beds open · ${s.stats.blocked_rooms} rooms blocked`, ops: [
+  { k: 'rooms', name: 'Rooms and allotment', mod: 'indigo', icon: BedDouble, stat: (s) => `${s.hero.occupied.toLocaleString('en-IN')} of ${s.hero.beds.toLocaleString('en-IN')} beds occupied · ${s.stats.open_beds} open · ${s.stats.blocked_rooms} rooms blocked`, ops: [
     { label: 'Hostel allotment', route: '/allotment-view', icon: BedDouble, code: 'REG-12', own: true },
     { label: 'Yearly renewals', route: '/renewals', icon: CalendarSync, code: 'REG-14', own: true },
     { label: 'Exceptions', route: '/exceptions', icon: GitPullRequestArrow, code: 'REG-13', own: true },
@@ -57,6 +57,7 @@ export const APPS: App[] = [
   ] },
   { k: 'people', name: 'People and attendance', mod: 'teal', icon: Users, stat: (s) => `${s.hero.staff_present} of ${s.hero.staff_total} staff present today`, ops: [
     { label: 'My floor today', route: '/floor', icon: House, roles: ['Floor_Warden'] },
+    { label: 'Floor dues', route: '/floor-dues', icon: Receipt, code: 'REG-15' },
     { label: 'Roll call', route: '/roll-call', icon: ListChecks, code: 'TRK-08' },
     { label: 'Staff attendance', route: '/duty-roster', icon: CalendarCheck, code: 'MAP-06', own: true },
     { label: 'Room mapping', route: '/room-mapping', icon: Network, code: 'MAP-08', own: true },
