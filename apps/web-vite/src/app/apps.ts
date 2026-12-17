@@ -50,6 +50,7 @@ export const APPS: App[] = [
     { label: 'Allotment desk', route: '/allotment', icon: BedSingle, code: 'REG-05' },
     { label: 'Check-in and handover', route: '/check-in', icon: KeyRound, code: 'REG-06' },
     { label: 'Occupancy board', route: '/occupancy', icon: Layers, code: 'REG-08' },
+    { label: 'Fee check', route: '/fee-checks', icon: ReceiptText, code: 'REG-09' },
     { label: 'Dues and collections', route: '/dues', icon: Receipt, code: 'REG-07' },
     { label: 'Rooms and beds', route: '/rooms', icon: DoorClosed, code: 'MAP-01' },
     { label: 'Staff rooms', route: '/staff-rooms', icon: BedSingle, code: 'MAP-05' },
