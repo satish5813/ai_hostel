@@ -4,7 +4,7 @@
  * so a Floor Manager and a Chief Manager get the same frame with different apps and operations.
  */
 import {
-  Activity, BedDouble, GitPullRequestArrow, LayoutDashboard, BedSingle, Building2, CalendarCheck, CalendarRange, ChartColumn, ClipboardCheck, ClipboardList, Database, DoorClosed, DoorOpen, Eye, FileText,
+  Activity, BedDouble, CalendarDays, GitPullRequestArrow, LayoutDashboard, BedSingle, Building2, CalendarCheck, CalendarRange, ChartColumn, ClipboardCheck, ClipboardList, Database, DoorClosed, DoorOpen, Eye, FileText,
   Fingerprint, Footprints, Gauge, GraduationCap, House, IdCard, Inbox, KeyRound, Layers, ListChecks, Lock, Map as MapIcon, Network, Presentation, QrCode,
   RadioTower, Receipt, ReceiptText, ScanLine, ScrollText, Search, Settings, ShieldCheck, Siren, Stethoscope, Upload, UserCog, Users, Utensils, Wrench, Zap, type LucideIcon, CalendarSync, ShieldAlert } from 'lucide-react';
 import { roleDef } from './screens';
@@ -58,6 +58,7 @@ export const APPS: App[] = [
   { k: 'people', name: 'People and attendance', mod: 'teal', icon: Users, stat: (s) => `${s.hero.staff_present} of ${s.hero.staff_total} staff present today`, ops: [
     { label: 'My floor today', route: '/floor', icon: House, roles: ['Floor_Warden'] },
     { label: 'Floor dues', route: '/floor-dues', icon: Receipt, code: 'REG-15' },
+    { label: 'Class timetable', route: '/timetable', icon: CalendarDays, code: 'ACA-04' },
     { label: 'Roll call', route: '/roll-call', icon: ListChecks, code: 'TRK-08' },
     { label: 'Staff attendance', route: '/duty-roster', icon: CalendarCheck, code: 'MAP-06', own: true },
     { label: 'Room mapping', route: '/room-mapping', icon: Network, code: 'MAP-08', own: true },
