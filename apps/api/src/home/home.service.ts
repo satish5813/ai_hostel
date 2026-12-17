@@ -18,16 +18,21 @@ export class HomeService {
   async summary(user: AuthUser, facilityId?: string) {
     const f = facilityId ?? null;
     const has = (...r: string[]) => r.some((x) => user.roles.includes(x) || user.role === x);
+    /** A Floor Manager counts beds and residents of their own floors only, not the whole hostel. */
+    const fw = user.role === 'Floor_Warden'
+      ? sql` and exists (select 1 from hostel.staff_space_assignment fa where fa.staff_id = ${user.id} and fa.hostel_role = 'Floor_Warden' and fa.status = 'Active'
+          and fa.facility_id = b.facility_id and (fa.zone_id is null or fa.zone_id = b.zone_id))`
+      : sql``;
     const [h] = await this.dbs.rows<Record<string, number>>(sql`select
-      (select count(*)::int from hostel.v_bed b where ${facWhere('b.facility_id', f, user)}) as beds,
-      (select count(*)::int from hostel.v_bed b where b.bed_status = 'Occupied' and ${facWhere('b.facility_id', f, user)}) as occupied,
-      (select count(*)::int from hostel.v_bed b where b.bed_status = 'Vacant' and not b.is_blocked and b.room_status <> 'Under_Maintenance' and ${facWhere('b.facility_id', f, user)}) as open_beds,
-      (select count(distinct b.space_id)::int from hostel.v_bed b where b.is_blocked and ${facWhere('b.facility_id', f, user)}) as blocked_rooms,
-      (select count(*)::int from hostel.student_current_status s join hostel.v_bed b on b.student_id = s.student_id where s.current_status in ('Outside_On_Pass','Overdue') and ${facWhere('b.facility_id', f, user)}) as on_pass,
+      (select count(*)::int from hostel.v_bed b where ${facWhere('b.facility_id', f, user)}${fw}) as beds,
+      (select count(*)::int from hostel.v_bed b where b.bed_status = 'Occupied' and ${facWhere('b.facility_id', f, user)}${fw}) as occupied,
+      (select count(*)::int from hostel.v_bed b where b.bed_status = 'Vacant' and not b.is_blocked and b.room_status <> 'Under_Maintenance' and ${facWhere('b.facility_id', f, user)}${fw}) as open_beds,
+      (select count(distinct b.space_id)::int from hostel.v_bed b where b.is_blocked and ${facWhere('b.facility_id', f, user)}${fw}) as blocked_rooms,
+      (select count(*)::int from hostel.student_current_status s join hostel.v_bed b on b.student_id = s.student_id where s.current_status in ('Outside_On_Pass','Overdue') and ${facWhere('b.facility_id', f, user)}${fw}) as on_pass,
       (select count(*)::int from hostel.outpass o where o.status = 'Overdue' or (o.status = 'Out' and o.return_by < now())) as overdue,
       (select count(distinct a.staff_id)::int from hostel.staff_space_assignment a where a.status = 'Active' and ${facWhere('a.facility_id', f, user)}) as staff_total,
       (select count(distinct t.staff_id)::int from hostel.staff_attendance t where t.att_date = current_date and t.status in ('Present','Half_Day') and ${facWhere('t.facility_id', f, user)}) as staff_present,
-      (select count(*)::int from hostel.hostel_allocation a join hostel.v_bed b on b.subspace_id = a.subspace_id where a.status = 'Active' and a.occupant_type = 'Student' and ${facWhere('b.facility_id', f, user)}) as residents,
+      (select count(*)::int from hostel.hostel_allocation a join hostel.v_bed b on b.subspace_id = a.subspace_id where a.status = 'Active' and a.occupant_type = 'Student' and ${facWhere('b.facility_id', f, user)}${fw}) as residents,
       (select count(*)::int from hostel.hostel_registration r where r.status in ('Fee_Paid','Waitlisted') and ${facWhere('r.facility_id', f, user)}) as waiting_room,
       (select count(*)::int from hostel.hostel_registration r where r.status = 'Confirmed' and r.fee_check_status = 'Pending' and ${facWhere('r.facility_id', f, user)}) as fee_checks,
       (select count(*)::int from hostel.hostel_registration r where r.status = 'Confirmed' and r.fee_check_status = 'Verified' and r.cw_status = 'Approved' and ${facWhere('r.facility_id', f, user)}) as ready_checkin,

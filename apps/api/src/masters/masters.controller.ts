@@ -37,8 +37,8 @@ export class MastersController {
   @Get('vacancy') vacancy(@Query('facility_id') f?: string) { return this.svc.vacancy(f); }
 
   @Roles(...OFFICE, ...MANAGEMENT, 'Maintenance_Supervisor', 'Security_Officer', 'Accounts_Section')
-  @Get('beds') beds(@Query('facility_id') facility_id?: string, @Query('zone_id') zone_id?: string, @Query('bed_status') bed_status?: string) {
-    return this.svc.beds({ facility_id, zone_id, bed_status });
+  @Get('beds') beds(@CurrentUser() u: AuthUser, @Query('facility_id') facility_id?: string, @Query('zone_id') zone_id?: string, @Query('bed_status') bed_status?: string) {
+    return this.svc.beds({ facility_id, zone_id, bed_status }, u);
   }
 
   @Get('me/room') myRoom(@CurrentUser() user: AuthUser) { return this.svc.myRoom(user); }

@@ -50,8 +50,11 @@ export class MastersService {
     return facilityId ? this.db.select().from(t.vVacancy).where(eq(t.vVacancy.facility_id, facilityId)) : this.db.select().from(t.vVacancy);
   }
 
-  beds(q: { facility_id?: string; zone_id?: string; bed_status?: string }) {
+  beds(q: { facility_id?: string; zone_id?: string; bed_status?: string }, user?: AuthUser) {
     const conds = [];
+    // A Floor Manager sees the beds of their own floors only.
+    if (user?.role === 'Floor_Warden') conds.push(sql`exists (select 1 from hostel.staff_space_assignment fa where fa.staff_id = ${user.id} and fa.hostel_role = 'Floor_Warden'
+      and fa.status = 'Active' and fa.facility_id = ${t.vBed.facility_id} and (fa.zone_id is null or fa.zone_id = ${t.vBed.zone_id}))`);
     if (q.facility_id) conds.push(eq(t.vBed.facility_id, q.facility_id));
     if (q.zone_id) conds.push(eq(t.vBed.zone_id, q.zone_id));
     if (q.bed_status) conds.push(eq(t.vBed.bed_status, q.bed_status as never));
