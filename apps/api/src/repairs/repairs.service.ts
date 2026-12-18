@@ -17,7 +17,7 @@ const COLS = sql`t.ticket_id::int as ticket_id, t.area, t.item_code, ti.label as
   t.status::text as status, t.facility_id, hp.hostel_code, t.space_id, s.space_code, t.raised_by, t.raiser_type::text as raiser_type,
   coalesce(initcap(rst.full_name), initcap(rs.full_name)) as raised_by_name, t.raised_date, t.deadline_at, t.l1_decision, t.l1_remarks, t.l1_at,
   initcap(l1.full_name) as l1_by_name, t.escalated_at, t.closure_due_at, t.assigned_to, initcap(asg.full_name) as assigned_name, t.resolved_date, t.closure_report,
-  t.resolution_notes, t.student_confirmed, t.verified_at, t.work_not_done,
+  t.resolution_notes, t.student_confirmed, t.verified_at, t.work_not_done, t.repair_on,
   (t.closure_due_at < now() and ${OPEN}) or (t.closure_due_at is null and t.deadline_at < now() and ${OPEN}) as late`;
 const FROM = sql`infra.maintenance_ticket t join infra.maintenance_category c on c.category_id = t.category_id
   left join hostel.ticket_item ti on ti.item_code = t.item_code left join hostel.hostel_profile hp on hp.facility_id = t.facility_id
@@ -134,7 +134,28 @@ export class RepairsService {
         count(*) filter (where t.status = 'Resolved')::int as awaiting_student,
         count(*) filter (where (t.closure_due_at < now() or (t.closure_due_at is null and t.deadline_at < now())) and ${OPEN})::int as late
       from infra.maintenance_ticket t where ${this.deskWhere(user)}`);
-    return { counts, tickets: await this.withEvents(rows) };
+    return { counts, repair_days: await this.repairDays(user), tickets: await this.withEvents(rows) };
+  }
+
+  /** The weekly repair day of each hostel in the login's scope, the next date and how many open tickets are booked for it. */
+  repairDays(user: AuthUser) {
+    return this.dbs.rows(sql`select hp.facility_id, hp.hostel_code, f.facility_name as hostel_name, hp.repair_day::int as repair_day,
+        infra.fn_next_repair_day(hp.facility_id, now()) as next_day,
+        (select count(*)::int from infra.maintenance_ticket t where t.facility_id = hp.facility_id and ${OPEN} and t.repair_on = infra.fn_next_repair_day(hp.facility_id, now())) as booked,
+        (select count(*)::int from infra.maintenance_ticket t where t.facility_id = hp.facility_id and ${OPEN} and t.repair_on < (now() at time zone 'Asia/Kolkata')::date) as missed
+      from hostel.hostel_profile hp join infra.facility f on f.facility_id = hp.facility_id
+      where ${facWhere('hp.facility_id', null, user)} and hp.hostel_code <> 'DEMO' order by hp.hostel_code`);
+  }
+
+  /** Chief Manager: move a hostel's weekly repair day; open Low and Medium tickets not yet due move with it. */
+  setRepairDay(user: AuthUser, facilityId: string, day: number) {
+    return this.dbs.run(user, async (tx) => {
+      const r = await tx.execute(sql`update hostel.hostel_profile set repair_day = ${day} where facility_id = ${facilityId} returning facility_id`);
+      if (!(r as unknown as unknown[]).length) throw new NotFoundException('No such hostel');
+      await tx.execute(sql`update infra.maintenance_ticket t set repair_on = infra.fn_next_repair_day(t.facility_id, now())
+        where t.facility_id = ${facilityId} and ${OPEN} and t.priority::text in ('Low', 'Medium') and t.repair_on >= (now() at time zone 'Asia/Kolkata')::date`);
+      return { ok: true };
+    });
   }
 
   private async ticket(user: AuthUser, id: number) {

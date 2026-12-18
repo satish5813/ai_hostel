@@ -5,7 +5,8 @@ import { facWhere } from '../auth/scope.js';
 import type { AuthUser } from '../auth/auth.types.js';
 
 /** Who works on room changes: the Floor Manager (own floors), the Chief Manager and Warden (own hostels), the Director; Accounts and the Pro-VC Finance see them for refunds. */
-export const RC_WARDENS = ['Floor_Warden', 'Chief_Warden', 'Director_Hostels', 'Warden', 'admin'];
+/** Room shifting is decided by the Chief Warden and above; Wardens and Floor Wardens do not see it (migration 139). */
+export const RC_WARDENS = ['Chief_Warden', 'Director_Hostels', 'admin'];
 export const RC_VIEW = [...RC_WARDENS, 'Accounts_Section', 'Pro_VC_Finance', 'Room_Allotment', 'Office_Staff'];
 const CW = ['Chief_Warden', 'Director_Hostels', 'admin'];
 
@@ -135,7 +136,7 @@ export class RoomChangeService {
     const can = user.kind === 'student' ? { cancel: open } : {
       decide: !!pending && (pending.approver_role === 'Floor_Warden' ? user.roles.includes('Floor_Warden') || isCw : isCw),
       bed: isCw && open,
-      complete: r.status === 'Approved' && (isCw || user.roles.includes('Floor_Warden')),
+      complete: r.status === 'Approved' && isCw,
     };
     const beds = user.kind !== 'student' && isCw && open ? await this.freeBeds(r.facility_id, null, String(r.from_space_id), r.to_subspace_id) : [];
     const [meter] = await this.dbs.rows(sql`select m.meter_no, m.meter_type, (select reading_kwh::float from hostel.meter_reading x where x.meter_id = m.meter_id order by reading_at desc limit 1) as last_reading,

@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { Button, Drawer, Field, Input, SegmentedControl, StatCard, Textarea } from '@/lib/klh';
+import { Button, Drawer, Field, Input, SegmentedControl, Select, StatCard, Textarea } from '@/lib/klh';
 import { api } from '@/lib/api';
 import { ScreenHeader, toast, useApi, useSession } from '@/lib/ui';
 import { ACTION, STATUS, when, type Ticket } from '@/pages/student/MyTickets';
 
-type Desk = { counts: { to_verify: number; to_repair: number; awaiting_student: number; late: number }; tickets: Ticket[] };
+type RepairDay = { facility_id: string; hostel_code: string; hostel_name: string; repair_day: number; next_day: string; booked: number; missed: number };
+type Desk = { counts: { to_verify: number; to_repair: number; awaiting_student: number; late: number }; repair_days: RepairDay[]; tickets: (Ticket & { repair_on?: string | null })[] };
+const DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** "Sat 19 Dec" from a YYYY-MM-DD date, read as a calendar day (no time zone shift). */
+export const repairDate = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 const WARDENS = ['Floor_Warden', 'Warden', 'Assistant_Warden', 'Hostel_Incharge', 'Chief_Warden', 'Director_Hostels'];
 const MESS = ['Mess_Incharge', 'Mess_Manager', 'Mess_Supervisor'];
 const MAINT = ['Maintenance_Supervisor', 'Technician', 'Electrician'];
@@ -42,6 +46,7 @@ export default function RepairDesk() {
           <StatCard color="brand" icon="check" label="Awaiting the student" value={String(d.counts.awaiting_student)} sub="Repaired; to be confirmed" />
           <StatCard color="rose" icon="alert" label="Late" value={String(d.counts.late)} sub="Past the time allowed" tone={d.counts.late ? 'critical' : undefined} />
         </div>)}
+      {d && d.repair_days.length > 0 && <RepairDays days={d.repair_days} canSet={['Chief_Warden', 'Director_Hostels', 'admin'].includes(s.role)} onDone={() => r.mutate()} />}
       <section className="box rd-bar">
         <SegmentedControl label="Show" value={f} onChange={(v) => setF(v as Filter)} options={[{ value: 'check', label: 'To check' }, { value: 'repair', label: 'Being repaired' }, { value: 'student', label: 'Awaiting student' }, { value: 'all', label: 'All' }]} />
         <SegmentedControl label="Closed tickets" value={show} onChange={(v) => setShow(v as 'open' | 'all')} options={[{ value: 'open', label: 'Recent' }, { value: 'all', label: 'Include old' }]} />
@@ -62,7 +67,8 @@ export default function RepairDesk() {
             <p className="rd-desc">{t.description}</p>
             <p className="rd-meta">{t.raised_by_name ?? 'Inspection'} · {when(t.raised_date)} · {t.category_name}
               {t.closure_due_at && ['Assigned', 'In_Progress', 'Reopened'].includes(t.status) && <> · <b className={t.late ? 'rd-red' : ''}>fix by {when(t.closure_due_at)}</b></>}
-              {t.assigned_name && <> · with {t.assigned_name}</>}</p>
+              {t.assigned_name && <> · with {t.assigned_name}</>}
+              {t.repair_on && !['Resolved', 'Closed'].includes(t.status) && <> · <b>repair day {repairDate(t.repair_on)}</b></>}</p>
             <details className="rd-hist"><summary>History ({t.events.length})</summary>
               <ol className="tk-time">{t.events.map((e, i) => <li key={i}><b>{ACTION[e.action] ?? e.action}</b><small>{when(e.event_at)}{e.by ? ` · ${e.by}` : ''}</small>{e.note && <span>{e.note}</span>}</li>)}</ol></details>
             {(canCheck || canRepair) && (
@@ -76,6 +82,28 @@ export default function RepairDesk() {
       {act?.kind === 'verify' && <VerifyForm t={act.t} onClose={() => setAct(null)} onDone={() => { setAct(null); r.mutate(); }} />}
       {act?.kind === 'resolve' && <ResolveForm t={act.t} onClose={() => setAct(null)} onDone={() => { setAct(null); r.mutate(); }} />}
     </div>
+  );
+}
+
+/**
+ * Weekly repair day: each hostel repairs Low and Medium tickets on one fixed day a week; High and Critical are fixed the
+ * day they are raised. The Chief Manager can move the day for their hostels.
+ */
+function RepairDays({ days, canSet, onDone }: { days: RepairDay[]; canSet: boolean; onDone: () => void }) {
+  const set = async (f: string, day: number) => {
+    try { await api(`/repair-days/${f}`, { method: 'POST', json: { day } }); toast(`Repair day set to ${DAYS[day]}`); onDone(); }
+    catch (e) { toast((e as Error).message, 'critical'); }
+  };
+  return (
+    <section className="box">
+      <div className="box-head"><h2>Weekly repair day</h2><span className="grow" /><small className="klh-muted">Low and Medium tickets are repaired on the hostel's day; High and Critical the same day</small></div>
+      <div className="q">{days.map((x) => (
+        <div key={x.facility_id} className="q-row">
+          <span className="q-text"><b>{x.hostel_code} · {x.hostel_name}</b><span>Every {DAYS[x.repair_day]} · next {repairDate(x.next_day)} · {x.booked} ticket{x.booked === 1 ? '' : 's'} booked{x.missed ? ` · ${x.missed} missed an earlier repair day` : ''}</span></span>
+          {canSet && <Select aria-label={`Repair day for ${x.hostel_name}`} value={String(x.repair_day)} onChange={(e) => set(x.facility_id, Number(e.target.value))}
+            options={DAYS.slice(1).map((d, i) => ({ value: String(i + 1), label: d }))} />}
+        </div>))}</div>
+    </section>
   );
 }
 

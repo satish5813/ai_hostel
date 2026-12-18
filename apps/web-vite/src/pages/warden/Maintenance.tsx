@@ -3,12 +3,13 @@ import { Button, ConfirmDialog, Drawer, Field, Icon, Input, Select, Textarea, fo
 import { api } from '@/lib/api';
 import { titleCase, toast, useAction, useApi, useSession, words } from '@/lib/ui';
 import { can } from '@/app/screens';
+import { repairDate } from '@/pages/maintenance/RepairDesk';
 
 type Place = { place: string; space_id: string | null; space_code: string; category: string; zone_id: string; zone_name: string; floor_no: number; facility_id: string };
 type Item = { item_code: string; item_name: string; applies_to: string; category_id: string };
 type Line = { place: string; item_code: string; ok: boolean; note: string | null; ticket_id: number | null };
 export type Ticket = { ticket_id: number; description: string; priority: string; status: string; raised_date: string; deadline_at: string | null; resolved_date: string | null; resolution_notes: string | null;
-  category_id: string; category_name: string; space_code: string | null; space_category: string | null; zone_name: string | null; raised_by_name: string | null; raised_by: string; verified_at: string | null; late: boolean };
+  category_id: string; category_name: string; space_code: string | null; space_category: string | null; zone_name: string | null; raised_by_name: string | null; raised_by: string; verified_at: string | null; repair_on?: string | null; late: boolean };
 type Round = { date: string; places: Place[]; items: Item[]; lines: Line[]; tickets: Ticket[] };
 type Answer = { ok: boolean; note: string };
 const PRIO: Record<string, string> = { Critical: 'tag-bad', High: 'tag-warn', Medium: '', Low: '' };
@@ -110,7 +111,7 @@ function Tickets({ list, places, editable, onDone }: { list: Ticket[]; places: P
             <button key={x.ticket_id} type="button" className="q-row" onClick={() => setSel(x)}>
               <span className="q-av" style={{ borderRadius: 10 }}><Icon name={x.category_id === 'ELEC' ? 'bolt' : x.category_id === 'FIRE' ? 'alert' : x.category_id === 'PLUMB' ? 'door' : 'settings'} size={15} /></span>
               <span className="q-text"><b>{x.description}</b><span>#{x.ticket_id} · {x.category_name} · {x.space_code ? `${x.space_category === 'Toilet_Block' ? 'washroom' : 'room'} ${x.space_code}` : 'floor'} · {formatDateTime(x.raised_date)}</span></span>
-              <span className="klh-row" style={{ gap: 4 }}>{x.late && <span className="tag tag-bad">Late</span>}<span className={`tag ${PRIO[x.priority]}`}>{x.priority}</span></span>
+              <span className="klh-row" style={{ gap: 4 }}>{x.repair_on && !['Resolved', 'Closed'].includes(x.status) && <span className="tag">Repair {repairDate(x.repair_on)}</span>}{x.late && <span className="tag tag-bad">Late</span>}<span className={`tag ${PRIO[x.priority]}`}>{x.priority}</span></span>
             </button>))}</div></section>))}
       {!list.length && <div className="q-empty">No repairs on your floors.</div>}
       {raise && <RaisePanel places={places} onClose={() => setRaise(false)} onDone={() => { setRaise(false); onDone(); }} />}

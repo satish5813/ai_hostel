@@ -5,6 +5,8 @@ import { EXECUTIVES } from '../exec/exec.controller.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import { GeneralService } from './general.service.js';
 
+/** Occupied and vacated counts: Chief Managers and above; hidden from Wardens and Floor Managers (18 Dec 2026). */
+const OCC_CARD = ['Chief_Warden', 'Director_Hostels', ...EXECUTIVES, 'Office_Staff', 'Room_Allotment'];
 @ApiTags('GEN · screens everyone has')
 @ApiBearerAuth()
 @Controller()
@@ -19,10 +21,10 @@ export class GeneralController {
   @Roles('Warden', 'Chief_Warden', 'Director_Hostels', 'Accounts_Section', 'Pro_VC_Finance')
   @Get('reports/occupancy-fees-dues') rpt07(@CurrentUser() u: AuthUser) { return this.svc.reportOccupancyFeesDues(u); }
 
-  /** Occupied and vacated card: leaders see every residency, Chief and Floor Managers their own */
-  @Roles(...WARDENS, ...EXECUTIVES, 'Office_Staff', 'Room_Allotment')
+  /** Occupied and vacated card: leaders see every residency, Chief Managers their own; not Wardens or Floor Managers */
+  @Roles(...OCC_CARD)
   @Get('reports/occupancy-card') occupancyCard(@CurrentUser() u: AuthUser, @Query('facility_id') f?: string) { return this.svc.occupancyCard(u, f || undefined); }
-  @Roles(...WARDENS, ...EXECUTIVES, 'Office_Staff', 'Room_Allotment')
+  @Roles(...OCC_CARD)
   @Get('reports/vacated') vacated(@CurrentUser() u: AuthUser, @Query('facility_id') f: string, @Query('zone_id') z?: string, @Query('days') d?: string) {
     return this.svc.vacatedStudents(u, f, z || undefined, d && /^\d{1,3}$/.test(d) ? Number(d) : undefined);
   }

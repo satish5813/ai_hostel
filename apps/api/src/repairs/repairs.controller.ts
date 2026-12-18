@@ -26,6 +26,11 @@ export class RepairsController {
     return this.svc.confirm(u, id, b);
   }
 
+  /** Weekly repair day per hostel (1 Monday .. 7 Sunday): the Chief Manager sets it for their hostels. */
+  @Roles('Chief_Warden', 'Director_Hostels', 'admin') @Post('repair-days/:facilityId') setRepairDay(@Param('facilityId') f: string, @Body(zod(z.object({ day: z.number().int().min(1).max(7) }))) b: { day: number }, @CurrentUser() u: AuthUser) {
+    assertScope(u, f);
+    return this.svc.setRepairDay(u, f, b.day);
+  }
   @Roles(...DESK, ...VIEWERS) @Get('repair-desk') desk(@CurrentUser() u: AuthUser, @Query('show') show?: string) { return this.svc.desk(u, show === 'all' ? 'all' : 'open'); }
   @Roles(...WARDENS, ...MESS) @Post('repair-desk/:id/verify') verify(@Param('id', ParseIntPipe) id: number, @Body(zod(z.object({ genuine: z.boolean(), remarks: z.string().max(300).nullable().optional() }))) b: { genuine: boolean; remarks?: string | null }, @CurrentUser() u: AuthUser) {
     return this.svc.verify(u, id, b);

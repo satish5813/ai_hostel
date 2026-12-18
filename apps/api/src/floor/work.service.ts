@@ -112,7 +112,7 @@ export class WorkService {
     return this.dbs.rows(sql`
       select t.ticket_id::int as ticket_id, t.description, t.priority::text as priority, t.status::text as status, t.raised_date, t.deadline_at, t.resolved_date, t.resolution_notes,
         t.category_id, c.category_name, s.space_code, s.space_category::text as space_category, z.zone_name, t.raised_by, coalesce(rs.full_name, rst.full_name) as raised_by_name,
-        t.verified_by, t.verified_at, (t.deadline_at < now() and t.status not in ('Resolved','Closed')) as late
+        t.verified_by, t.verified_at, t.repair_on, (t.deadline_at < now() and t.status not in ('Resolved','Closed')) as late
       from infra.maintenance_ticket t join infra.maintenance_category c on c.category_id = t.category_id
       left join infra.space s on s.space_id = t.space_id left join infra.zone z on z.zone_id = s.zone_id
       left join ref.staff_master rs on rs.staff_id = t.raised_by left join ref.student_master rst on rst.student_id = t.raised_by
